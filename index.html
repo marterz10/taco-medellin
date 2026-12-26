@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Hoy se arma el taco?</title>
+<meta name="description" content="¿Hay partido o concierto hoy en el Atanasio? Mira si se arma el taco en Laureles y el Estadio.">
+<meta name="theme-color" content="#1A1030">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="El taco">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231A1030'/%3E%3Cpath d='M32 9c-10 0-18 8-18 17 0 13 18 29 18 29s18-16 18-29c0-9-8-17-18-17z' fill='%23FF4FA0'/%3E%3Ccircle cx='32' cy='27' r='7' fill='%231A1030'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#1A1030}
+body{margin:0;color:#FFE8D6;font:17px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 100% 0,rgba(255,79,160,.17),transparent 55%),radial-gradient(circle at 0 100%,rgba(25,195,192,.15),transparent 55%),radial-gradient(circle at 60% 45%,rgba(255,122,89,.07),transparent 45%)}
+main{position:relative;overflow:hidden;max-width:480px;margin:0 auto;padding:20px;border-radius:20px;background:#241538}
+main::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#FF4FA0,#FF7A59,#19C3C0)}
+h1,h2,h3,p{margin:0 0 10px;overflow-wrap:anywhere}
+h1{font-size:22px;line-height:1.25}
+h2{font-size:clamp(40px,12vw,54px);font-weight:900;line-height:1.05;margin:22px 0 12px;color:var(--tono,#C9B8D8)}
+h2::before{content:"";display:inline-block;width:.34em;height:.34em;margin-right:.25em;border-radius:50%;background:currentColor;vertical-align:.18em}
+h3{font-size:17px;color:#C9B8D8}
+section,footer{margin-top:18px;padding-top:16px;border-top:1px solid #443060}
+.sec,.eye,footer{color:#C9B8D8}
+.eye{margin-bottom:2px}
+.consejo{font-weight:600}
+.demo{background:#FFE8D6;color:#1A1030;font-weight:800;border-radius:10px;padding:10px 12px}
+dl{margin:8px 0 0}
+dt{color:#C9B8D8}
+dd{margin:0 0 10px;font-size:20px;font-weight:700}
+.estimado{border:1px dashed #8C74AD;border-radius:12px;padding:12px;margin-bottom:12px}
+.estimado dl,.estimado p{margin:0}
+.clasico{margin-top:14px;border-left:3px solid #FF7A59;padding-left:12px}
+ul{padding-left:20px;margin:0}
+li{margin-bottom:8px;overflow-wrap:anywhere}
+.sinhora{color:#FF7A59;font-size:22px;font-weight:900}
+a{color:#FFE8D6;text-underline-offset:3px}
+a:focus-visible{outline:2px solid #19C3C0;outline-offset:3px}
+footer{font-size:17px}
+.chico{font-size:14px}
+.links a{display:inline-block;margin-right:20px;padding:8px 0}
+</style>
+</head>
+<body>
+<main>
+  <p class="demo" id="demo" hidden>EJEMPLO PARA VER EL DISEÑO. ESTO NO ESTÁ PASANDO.</p>
+  <p class="eye">Estadio · Laureles · Medellín</p>
+  <h1>¿Hoy se arma el taco?</h1>
+  <div aria-live="polite">
+    <h2 id="veredicto">…</h2>
+    <p id="sub" class="sec"></p>
+    <p id="consejo" class="consejo"></p>
+  </div>
+  <noscript><p>Activa JavaScript para ver la respuesta.</p></noscript>
+  <section id="evento" hidden></section>
+  <p id="clasico" class="clasico" hidden>En el clásico el taco suele ser peor. El Metro a veces separa las hinchadas por estaciones. Confírmalo el mismo día.</p>
+  <section>
+    <h3>Cierres oficiales</h3>
+    <div id="cierres" aria-live="polite"><p class="sec">Consultando el mapa…</p></div>
+  </section>
+  <section id="proximo" hidden></section>
+  <footer>
+    <p class="chico">Esto no reemplaza el pico y placa ni el mapa.</p>
+    <p class="chico">Los horarios de llegada y salida son una estimación para quien vive o maneja cerca. No son un cierre vial.</p>
+    <p class="chico" id="fuente" hidden></p>
+    <p class="chico" id="revisado" hidden></p>
+    <p class="links">
+      <a href="https://www.medellin.gov.co/movilidad/" target="_blank" rel="noopener">Ver Movilidad</a>
+      <a href="https://www.metrodemedellin.gov.co/" target="_blank" rel="noopener">Ver el Metro</a>
+    </p>
+  </footer>
+</main>
+<script src="eventos.js"></script>
+<script>
+(function () {
+  var ZONA_HORARIA = "America/Bogota", MIN = 60000;
+  var demo = new URLSearchParams(location.search).get("demo") === "1";
+  var RESPUESTAS = {
+    si: ["SÍ, PARCE.", "Hay evento ahora mismo en el Atanasio. El taco es estimado, no un cierre oficial.", "Si no vas al evento, hoy no es el día para meterte por el Estadio, Laureles ni la 70.", "#FF4FA0"],
+    hoy: ["HOY SÍ, MÁS TARDE.", "Hay evento hoy. El taco todavía no arranca.", "Si vas a salir por el Estadio o Laureles, hazlo antes de que llegue la gente.", "#FF7A59"],
+    manana: ["MAÑANA OJO.", "Mañana hay evento en el Atanasio. Hoy el estadio no es el problema.", "Hoy puedes pasar. Mañana no dejes la comida de la 70 para la hora de llegada.", "#FF7A59"],
+    no: ["NO, PARCE.", "Hoy no hay partido ni concierto cargado en el Atanasio.", "Si vas para Laureles, el estadio no es la excusa hoy. Igual puede haber obra o un trancón normal.", "#19C3C0"],
+    error: ["SIN DATOS.", "No pudimos leer el calendario.", "Vuelve a mirar en un rato.", "#FF7A59"]
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function nuevo(padre, etiqueta, texto, clase) {
+    var n = document.createElement(etiqueta);
+    if (texto) n.textContent = texto;
+    if (clase) n.className = clase;
+    padre.appendChild(n);
+    return n;
+  }
+  function enlace(padre, texto, url) {
+    if (!/^https?:\/\//i.test(url || "")) return nuevo(padre, "span", texto);
+    var a = nuevo(padre, "a", texto);
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
+  function limpio(s) {
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.\s]+/g, " ");
+  }
+  function dia(ms) { return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_HORARIA }).format(ms); }
+  function hora(ms) { return new Date(ms).toLocaleTimeString("es-CO", { timeZone: ZONA_HORARIA, hour: "numeric", minute: "2-digit", hour12: true }); }
+  function fecha(ms) { return new Date(ms).toLocaleDateString("es-CO", { timeZone: ZONA_HORARIA, weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+  function tipo(e) { return e.tipo === "concierto" ? "Concierto" : "Partido"; }
+
+  function preparar(e) {
+    var valida = e.horaConfirmada === true && /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?-05:00$/.test(e.inicio);
+    var t = valida ? Date.parse(e.inicio) : NaN;
+    if (isNaN(t)) return { e: e, ok: false };
+    var c = e.tipo === "concierto";
+    return { e: e, ok: true, t: t,
+      desde: t - (c ? 120 : 150) * MIN,
+      salida: t + (c ? 180 : 105) * MIN,
+      hasta: t + (c ? 300 : 180) * MIN };
+  }
+
+  function ficha(caja, x) {
+    nuevo(caja, "h3", tipo(x.e));
+    nuevo(caja, "p", x.e.titulo, "consejo");
+    if (x.e.detalle) nuevo(caja, "p", x.e.detalle, "sec");
+    var dl = nuevo(caja, "dl");
+    if (x.ok) {
+      nuevo(dl, "dt", "Hora oficial");
+      nuevo(dl, "dd", hora(x.t));
+      if (!demo) nuevo(caja, "p", fecha(x.t), "sec");
+      var est = nuevo(caja, "div", "", "estimado");
+      var d2 = nuevo(est, "dl");
+      nuevo(d2, "dt", "Llegada estimada");
+      nuevo(d2, "dd", hora(x.desde) + " – " + hora(x.t));
+      nuevo(d2, "dt", "Salida estimada");
+      nuevo(d2, "dd", hora(x.salida) + " – " + hora(x.hasta));
+      nuevo(est, "p", "Estimado, no es un cierre oficial.", "chico sec");
+    } else if (x.e.fechaTexto) {
+      nuevo(caja, "p", x.e.fechaTexto);
+    }
+    var d3 = nuevo(caja, "dl");
+    nuevo(d3, "dt", "Sector");
+    nuevo(d3, "dd", x.e.sector);
+  }
+
+  function pintar() {
+    var datos = window.EVENTOS, leido = !!(datos && Array.isArray(datos.eventos));
+    var lista = (leido ? datos.eventos : []).filter(function (e) {
+      return e && limpio(e.lugar).indexOf("atanasio girardot") > -1;
+    }).map(preparar);
+    var fijos = lista.filter(function (x) { return x.ok; }).sort(function (a, b) { return a.t - b.t; });
+    var sinHora = lista.filter(function (x) { return !x.ok; });
+    var ahora = Date.now(), estado = "no", actual = null, luego = null;
+
+    if (demo) {
+      estado = "si";
+      actual = preparar({ tipo: "partido", titulo: "Atlético Nacional vs Independiente Medellín", detalle: "Clásico paisa", inicio: "2027-01-01T19:30:00-05:00", horaConfirmada: true, sector: "Estadio, Laureles, la 70" });
+      sinHora = [];
+    } else if (!leido) {
+      estado = "error";
+    } else {
+      actual = fijos.find(function (x) { return x.desde <= ahora && ahora <= x.hasta; });
+      if (actual) estado = "si";
+      else {
+        actual = fijos.find(function (x) { return ahora < x.desde && dia(x.t) === dia(ahora); });
+        if (actual) estado = "hoy";
+        else {
+          var sig = fijos.find(function (x) { return x.desde > ahora; });
+          if (sig && dia(sig.t) === dia(ahora + 24 * 60 * MIN)) { actual = sig; estado = "manana"; }
+        }
+      }
+      luego = fijos.find(function (x) { return x !== actual && x.desde > ahora; });
+    }
+
+    var r = RESPUESTAS[estado];
+    if ($("veredicto").textContent !== r[0]) {
+      $("veredicto").textContent = r[0];
+      $("sub").textContent = r[1];
+      $("consejo").textContent = r[2];
+      $("veredicto").style.setProperty("--tono", r[3]);
+    }
+    $("demo").hidden = !demo;
+
+    var ev = $("evento");
+    ev.textContent = "";
+    ev.hidden = !actual;
+    if (actual) ficha(ev, actual);
+
+    var n = actual ? limpio(actual.e.titulo) : "";
+    $("clasico").hidden = !(n.indexOf("nacional") > -1 && n.indexOf("medellin") > -1);
+
+    var p = $("proximo");
+    p.textContent = "";
+    p.hidden = !(luego || sinHora.length);
+    if (!p.hidden) nuevo(p, "h3", "Próximo");
+    if (luego) ficha(p, luego);
+    sinHora.forEach(function (x) {
+      nuevo(p, "p", "HAY EVENTO, SIN HORA.", "sinhora");
+      nuevo(p, "p", "La fecha existe, la hora no. Esta página no inventa la hora.");
+      ficha(p, x);
+    });
+
+    var origen = demo ? null : (actual || luego || sinHora[0]);
+    var f = $("fuente");
+    f.textContent = "";
+    f.hidden = !origen;
+    if (origen) {
+      nuevo(f, "span", "Fuente: ");
+      enlace(f, origen.e.fuenteNombre, origen.e.fuenteUrl);
+    }
+    var rev = leido ? Date.parse(datos.revisado + "T12:00:00-05:00") : NaN;
+    $("revisado").hidden = isNaN(rev);
+    if (!isNaN(rev)) $("revisado").textContent = "Calendario revisado: " + new Date(rev).toLocaleDateString("es-CO", { timeZone: ZONA_HORARIA, day: "numeric", month: "long", year: "numeric" });
+  }
+
+  var BASE = "https://www.medellin.gov.co/servidormapas/rest/services/transporte/VM_Cierres_Movilidad/MapServer/";
+  var CAPAS = [
+    BASE + "8/query?where=1%3D1&outFields=via,tipo_cierre,descripcion,recorrido,url,subtipo_cierre&returnGeometry=false&f=json",
+    BASE + "0/query?where=1%3D1&outFields=tipo_cierre,descripcion&returnGeometry=false&f=json"
+  ];
+  var CERCA = /atanasio|girardot|estadio|laureles|florida|suramericana|unidad deportiva|\b(carrera|cra|kra|calle|cl|la) 70(?!\d)/;
+
+  function leer(url) {
+    var control = new AbortController();
+    var reloj = setTimeout(function () { control.abort(); }, 10000);
+    return fetch(url, { cache: "no-store", signal: control.signal })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (j) { if (!j || !Array.isArray(j.features)) throw new Error(); return j; })
+      .finally(function () { clearTimeout(reloj); });
+  }
+
+  function cierres() {
+    Promise.allSettled(CAPAS.map(leer)).then(function (res) {
+      var fallo = false, cortado = false, vistos = {}, filas = [];
+      res.forEach(function (r) {
+        if (r.status !== "fulfilled") { fallo = true; return; }
+        if (r.value.exceededTransferLimit) cortado = true;
+        r.value.features.forEach(function (f) {
+          var a = f.attributes || {};
+          if (!CERCA.test(limpio([a.via, a.tipo_cierre, a.descripcion, a.recorrido, a.subtipo_cierre].join(" ")))) return;
+          var texto = [a.via, a.descripcion || a.recorrido || a.tipo_cierre].filter(Boolean).join(": ").replace(/\s+/g, " ").trim();
+          if (texto.length > 140) texto = texto.slice(0, 139) + "…";
+          if (!texto || vistos[texto]) return;
+          vistos[texto] = true;
+          filas.push({ texto: texto, url: String(a.url || "").trim() });
+        });
+      });
+      var caja = $("cierres");
+      caja.textContent = "";
+      if (filas.length) {
+        var ul = nuevo(caja, "ul");
+        filas.slice(0, 3).forEach(function (x) { enlace(nuevo(ul, "li"), x.texto, x.url); });
+      }
+      if (fallo || (cortado && !filas.length)) nuevo(caja, "p", "No pudimos leer el mapa de la Alcaldía.", "sec");
+      else if (!filas.length) nuevo(caja, "p", "El mapa oficial no muestra cierres por evento para esta zona ahora.", "sec");
+    });
+  }
+
+  pintar();
+  cierres();
+  setInterval(pintar, 30000);
+  setInterval(cierres, 300000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) { pintar(); cierres(); }
+  });
+})();
+</script>
+</body>
+</html>

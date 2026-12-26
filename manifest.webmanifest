@@ -1,0 +1,10 @@
+{
+  "name": "¿Hoy se arma el taco?",
+  "short_name": "El taco",
+  "description": "¿Hay partido o concierto hoy en el Atanasio? Mira si se arma el taco en Laureles y el Estadio.",
+  "lang": "es-CO",
+  "display": "standalone",
+  "background_color": "#1A1030",
+  "theme_color": "#1A1030",
+  "start_url": "."
+}
