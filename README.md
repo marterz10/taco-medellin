@@ -1,30 +1,24 @@
 # ¿Hoy se arma el taco?
 
-A one-page phone site for people near Estadio Atanasio Girardot in Medellín (Laureles, Estadio, Florida Nueva, la 70). The title means "Is there going to be a traffic jam today?" It gives one answer from the events in `eventos.js`, then shows any matching closures from the city map. Arrival and exit times are estimates, not official closures. All times are Medellín time.
+Says whether an event at Estadio Atanasio Girardot may jam the neighborhood. It does not measure traffic. All times are Medellín time.
 
-**On 25 Dec 2026 the default answer is NO. This is correct:** no kickoff exists yet for Liga BetPlay 2027-I, so it only appears under "Próximo" (upcoming).
+Main answer: **SÍ / HOY / MAÑANA** (confirmed event), **NO** (none confirmed, calendar checked in the last 7 days), **NO SE SABE** (missing hour or stadium on a possible match day, or an old calendar), **SIN DATOS** (calendar unreadable).
 
-**Demo:** add `?demo=1` to the address to see a fake match in the yes-state, with a banner saying it is not happening.
+## Weekly job
+Check the fixtures and concerts, edit `eventos.js`, and set `revisado` to today. After 7 days without this the page stops saying NO.
 
-## Add a match
+## Events
+- Timed event: `horaConfirmada: true`, `inicio: "2027-01-23T19:30:00-05:00"`, and remove `estadioConfirmado: false` once the stadium is official. Only use a published time and replace the source link.
+- Untimed event: `inicio: null`, plus `desde` and `hasta` (`"2027-01-22"`). It disappears after `hasta`.
+- Timed events disappear when their estimated exit window ends. If a match moves away from the Atanasio, delete it.
 
-To add a real match, edit only `eventos.js`. Duplicate an object. Set `horaConfirmada` to `true` only if a real source published the clock time. `inicio` must look like `2027-02-01T19:30:00-05:00`. Put the source URL in `fuenteUrl`. Only add it if the event is at Estadio Atanasio Girardot. Away games do not count. If the day is known but the hour is not, set `inicio` to `null`, `horaConfirmada` to `false`, and write the day in `fechaTexto`. Then commit to GitHub. The page updates on refresh. Do not guess a time.
+## Optional backup copy of closures
+Only needed if the live page says "No pudimos leer el mapa de la Alcaldía".
+1. Upload `leer_cierres.py` to the repository root.
+2. Add file → Create new file → name it `.github/workflows/cierres.yml` → paste the contents of `cierres.yml` → Commit.
+3. Actions → Read closures → Run workflow.
+4. Green: `cierres.json` appears and the page uses it when the live map fails. Red: the city may be blocking GitHub, and the log says why.
 
-Details:
+It runs about hourly (GitHub can delay it, and pauses schedules after 60 days without repository activity).
 
-- An object is everything from `{` to `}`. Put a comma between objects.
-- Give each one a new `id`. Set `tipo` to `"partido"` (match) or `"concierto"` (concert). Keep `lugar` as `"Estadio Atanasio Girardot"`.
-- `titulo` is the team or artist names. `detalle` can be `""`.
-- For `fechaTexto`, use this pattern: `"6 de febrero de 2027"`. Months: enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre.
-- Delete entries without an hour once they are out of date. The page cannot tell that they have passed. This includes the 2027-I placeholder once you add real matches.
-- Change `revisado` to the day you checked the calendar.
-- An event without an hour never changes the main answer, even on its own day.
-
-## Upload
-
-1. GitHub → New repository → name `taco-medellin` → Public → Create
-2. Upload `index.html`, `eventos.js`, `manifest.webmanifest`, `README.md` → Commit
-3. Settings → Pages → Branch `main` → folder `/ (root)` → Save
-4. Wait two minutes. Open `https://YOURNAME.github.io/taco-medellin/` on your phone
-5. Open the same URL plus `?demo=1` to see the pink yes-state
-6. iPhone: Share → Add to Home Screen
+`?demo=1` shows a fake match with a warning banner.
